@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deal Scanner — Scan Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F0E6;
+    --ink: #1B1B18;
+    --ink-soft: #6B655C;
+    --rule: #D8D0BE;
+    --stamp-red: #B5232B;
+    --stamp-red-soft: #E7C9C9;
+    --flag-amber: #C8841A;
+    --card-bg: #FBF9F3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(transparent, transparent 27px, rgba(27,27,24,0.035) 28px);
+    color: var(--ink);
+    font-family: "IBM Plex Mono", monospace;
+    padding: 0 0 80px;
+  }
+  header {
+    border-bottom: 3px solid var(--ink);
+    padding: 28px 24px 18px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  h1 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 38px;
+    margin: 0;
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align: right;
+    line-height: 1.5;
+  }
+  .barcode {
+    margin-top: 14px;
+    height: 18px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px,
+      var(--ink) 5px 6px, transparent 6px 11px, var(--ink) 11px 14px, transparent 14px 18px);
+    opacity: 0.85;
+  }
+  .summary {
+    max-width: 980px;
+    margin: 18px auto 0;
+    padding: 0 24px;
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .summary b { color: var(--ink); font-size: 16px; }
+  .controls {
+    max-width: 980px;
+    margin: 22px auto 0;
+    padding: 0 24px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .controls input[type="text"], .controls select {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--ink);
+    background: var(--card-bg);
+    color: var(--ink);
+  }
+  .controls label { font-size: 12px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; }
+  #minDiscountVal { font-weight: 600; }
+  .list {
+    max-width: 980px;
+    margin: 26px auto 0;
+    padding: 0 24px;
+  }
+  .deal {
+    display: grid;
+    grid-template-columns: 86px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    padding: 16px 4px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .deal:hover { background: rgba(181,35,43,0.04); }
+  .stamp {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 3px solid var(--stamp-red);
+    color: var(--stamp-red);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-9deg);
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .stamp .pct { font-size: 21px; }
+  .stamp .off { font-size: 10px; letter-spacing: 0.08em; }
+  .info .title {
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    margin: 0 0 4px;
+  }
+  .info a { color: var(--ink); text-decoration: none; }
+  .info a:hover { text-decoration: underline; }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border: 1px solid var(--ink);
+    margin-right: 6px;
+  }
+  .reasons {
+    font-size: 12px;
+    color: var(--flag-amber);
+    margin-top: 6px;
+  }
+  .price-block {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .price { font-size: 19px; font-weight: 600; }
+  .mrp { font-size: 12px; color: var(--ink-soft); text-decoration: line-through; }
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  footer {
+    max-width: 980px;
+    margin: 40px auto 0;
+    padding: 18px 24px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="masthead">
+    <h1>Deal Scanner</h1>
+    <div class="meta">SCAN REPORT<br>30 Jun 2026, 11:32 AM</div>
+  </div>
+  <div class="barcode"></div>
+</header>
+
+<div class="summary">
+  <div><b id="flaggedCount">1</b> flagged deals</div>
+  <div><b>5</b> products scanned</div>
+  <div>verify before buying — these are candidates, not confirmed errors</div>
+</div>
+
+<div class="controls">
+  <label>Platform
+    <select id="platformFilter">
+      <option value="">All</option>
+      <option value="Flipkart">Flipkart</option>
+    </select>
+  </label>
+  <label>Min. discount <span id="minDiscountVal">0</span>%
+    <input type="range" id="minDiscount" min="0" max="95" value="0">
+  </label>
+  <label>Search <input type="text" id="search" placeholder="keyword..."></label>
+</div>
+
+<div class="list" id="list"></div>
+
+<footer>
+  Generated by deal_scanner.py · "Reasons" are heuristic flags (MRP discount threshold and/or
+  category price-outlier detection) — always open the listing and check seller, reviews, and
+  stock before purchasing.
+</footer>
+
+<script>
+  const deals = [{"platform": "Flipkart", "title": "Earbuds Pro X200", "price": 499, "mrp": 4999, "discount_pct": 90.0, "url": "https://flipkart.com/p1", "category": "earbuds", "scraped_at": "2026-06-30T11:32:04", "reasons": ["90% off stated MRP"], "z_score": -1.71}];
+
+  function fmtINR(n) {
+    return "₹" + Math.round(n).toLocaleString("en-IN");
+  }
+
+  function render() {
+    const platform = document.getElementById('platformFilter').value;
+    const minDiscount = parseInt(document.getElementById('minDiscount').value, 10);
+    const q = document.getElementById('search').value.trim().toLowerCase();
+
+    const filtered = deals.filter(d =>
+      (!platform || d.platform === platform) &&
+      d.discount_pct >= minDiscount &&
+      (!q || d.title.toLowerCase().includes(q))
+    );
+
+    document.getElementById('flaggedCount').textContent = filtered.length;
+    const list = document.getElementById('list');
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty">No deals match these filters. Try lowering the minimum discount.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(d => `
+      <div class="deal">
+        <div class="stamp">
+          <div class="pct">${Math.round(d.discount_pct)}%</div>
+          <div class="off">OFF</div>
+        </div>
+        <div class="info">
+          <p class="title"><a href="${d.url}" target="_blank" rel="noopener">${d.title}</a></p>
+          <span class="tag">${d.platform}</span><span class="tag">${d.category}</span>
+          <div class="reasons">${d.reasons.join(' · ')}</div>
+        </div>
+        <div class="price-block">
+          <div class="price">${fmtINR(d.price)}</div>
+          <div class="mrp">${fmtINR(d.mrp)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('platformFilter').addEventListener('change', render);
+  document.getElementById('search').addEventListener('input', render);
+  document.getElementById('minDiscount').addEventListener('input', (e) => {
+    document.getElementById('minDiscountVal').textContent = e.target.value;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
